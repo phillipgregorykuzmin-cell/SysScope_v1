@@ -12,7 +12,7 @@ class SysScope(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("SysScope")
+        self.setWindowTitle("SysScope v1")
         self.resize(400, 300)
 
         self.setStyleSheet("""
@@ -51,6 +51,12 @@ class SysScope(QWidget):
         self.ram_bar = QProgressBar()
         layout.addWidget(self.ram_bar)
 
+        self.storage_label = QLabel("Storage")
+        layout.addWidget(self.storage_label)
+
+        self.storage_bar = QProgressBar()
+        layout.addWidget(self.storage_bar)
+
         self.timer = QTimer()
         self.timer.timeout.connect(self.update_stats)
         self.timer.start(1000)
@@ -60,12 +66,15 @@ class SysScope(QWidget):
     def update_stats(self):
         cpu = psutil.cpu_percent()
         ram = psutil.virtual_memory().percent
+        storage = psutil.disk_usage("/")
 
         self.cpu_bar.setValue(round(cpu))
         self.ram_bar.setValue(round(ram))
+        self.storage_bar.setValue(round(storage.percent))
 
         self.cpu_label.setText(f"CPU Usage: {cpu}%")
         self.ram_label.setText(f"RAM Usage: {ram}%")
+        self.storage_label.setText(f"Storage Usage: {storage.percent}%)
 
 
 app = QApplication(sys.argv)
