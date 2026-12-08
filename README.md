@@ -3,7 +3,7 @@
 **A lightweight, open-source system monitoring tool.** 
 
 ## Features
-*Real-time, accurate metrics and simple, clean, easy to read diagnostics
+* Real-time, accurate metrics and simple, clean, easy to read diagnostics
 
 ## Requirements
 * Any Linux-based OS
