@@ -1,0 +1,74 @@
+import sys
+import psutil
+
+from PySide6.QtWidgets import (
+    QApplication, QWidget, QVBoxLayout,
+    QLabel, QProgressBar
+)
+from PySide6.QtCore import QTimer
+
+
+class SysScope(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("SysScope")
+        self.resize(400, 300)
+
+        self.setStyleSheet("""
+            QWidget {
+                background-color: #1e1e2e;
+                color: white;
+                font-size: 16px;
+            }
+            QProgressBar {
+                border: none;
+                background: #313244;
+                height: 18px;
+                border-radius: 5px;
+            }
+            QProgressBar::chunk {
+                background: #89b4fa;
+                border-radius: 5px;
+            }
+        """)
+
+        layout = QVBoxLayout(self)
+
+        title = QLabel("SysScope")
+        title.setStyleSheet("font-size: 28px; font-weight: bold;")
+        layout.addWidget(title)
+
+        self.cpu_label = QLabel("CPU Usage")
+        layout.addWidget(self.cpu_label)
+
+        self.cpu_bar = QProgressBar()
+        layout.addWidget(self.cpu_bar)
+
+        self.ram_label = QLabel("RAM Usage")
+        layout.addWidget(self.ram_label)
+
+        self.ram_bar = QProgressBar()
+        layout.addWidget(self.ram_bar)
+
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.update_stats)
+        self.timer.start(1000)
+
+        self.update_stats()
+
+    def update_stats(self):
+        cpu = psutil.cpu_percent()
+        ram = psutil.virtual_memory().percent
+
+        self.cpu_bar.setValue(round(cpu))
+        self.ram_bar.setValue(round(ram))
+
+        self.cpu_label.setText(f"CPU Usage: {cpu}%")
+        self.ram_label.setText(f"RAM Usage: {ram}%")
+
+
+app = QApplication(sys.argv)
+window = SysScope()
+window.show()
+sys.exit(app.exec())
