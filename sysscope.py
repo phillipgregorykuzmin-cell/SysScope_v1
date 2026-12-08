@@ -74,7 +74,7 @@ class SysScope(QWidget):
 
         self.cpu_label.setText(f"CPU Usage: {cpu}%")
         self.ram_label.setText(f"RAM Usage: {ram}%")
-        self.storage_label.setText(f"Storage Usage: {storage.percent}%")
+        self.storage_label.setText(f"Storage Used: {storage.percent}%")
 
 
 app = QApplication(sys.argv)
