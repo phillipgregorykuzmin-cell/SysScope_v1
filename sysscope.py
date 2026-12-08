@@ -12,7 +12,7 @@ class SysScope(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("SysScope v1")
+        self.setWindowTitle("SysScope System Analyzer")
         self.resize(400, 300)
 
         self.setStyleSheet("""
