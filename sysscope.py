@@ -13,9 +13,17 @@ class SysScope(QWidget):
         super().__init__()
 
         self.setWindowTitle("SysScope System Analyzer")
-
+        self.setttngs = QSettings("SysScope", "SysScope")
+        
         self.resize(600, 450)
+        self.setMinimumSize(400, 300)
 
+        geometry = self.settings.value("geometry")
+        if geometry:
+            self.restoreGeometry(geometry)
+
+        if self.settings.value("maximized", False, type=bool):
+            self.showMaximized()
         self.setStyleSheet("""
             QWidget {
                 background-color: #1e1e2e;
@@ -63,6 +71,11 @@ class SysScope(QWidget):
         self.timer.start(1000)
 
         self.update_stats()
+
+        def closeEvent(self, event)
+        self.settings.SetValue("geometry", self.saveGeometry())
+        self.settings.SetValue("maximized", self.isMaximized())
+        event.accept()
 
     def update_stats(self):
         cpu = psutil.cpu_percent()
