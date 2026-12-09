@@ -31,7 +31,6 @@ class SysScope(QWidget):
             QWidget {
                 background-color: #1e1e2e;
                 color: white;
-                font-size: 16px;
             }
             QProgressBar {
                 border: none;
@@ -47,9 +46,8 @@ class SysScope(QWidget):
 
         layout = QVBoxLayout(self)
 
-        title = QLabel("SysScope")
-        title.setStyleSheet("font-size: 28px; font-weight: bold;")
-        layout.addWidget(title)
+        self.title_label = QLabel("SysScope")
+        layout.addWidget(self.title_label)
 
         self.cpu_label = QLabel("CPU Usage")
         layout.addWidget(self.cpu_label)
@@ -86,9 +84,30 @@ class SysScope(QWidget):
         self.timer.start(1000)
 
         self.update_stats()
+        self.update_text_sizes()
 
         if self.settings.value("maximized", False, type=bool):
             self.showMaximized()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.update_text_sizes()
+
+    def update_text_sizes(self):
+        scale = max(0.75, min(self.width() / 600, 1.5))
+
+        labels = (
+            (self.title_label, 28, True),
+            (self.cpu_label, 16, False),
+            (self.ram_label, 16, False),
+            (self.storage_label, 16, False),
+        )
+
+        for label, base_size, bold in labels:
+            font = label.font()
+            font.setPixelSize(round(base_size * scale))
+            font.setBold(bold)
+            label.setFont(font)
 
     def closeEvent(self, event):
         self.settings.setValue("geometry", self.saveGeometry())
@@ -106,7 +125,7 @@ class SysScope(QWidget):
 
         self.cpu_bar.setValue(round(cpu))
         self.ram_bar.setValue(ram_percent)
-        self.storage_bar.setValue(round(storage.percent))
+        self.storage_bar.setValue(storage_percent := round(storage.percent))
 
         self.cpu_label.setText(f"CPU Usage: {cpu:.1f}%")
         self.ram_label.setText(
