@@ -83,13 +83,22 @@ class SysScope(QWidget):
         ram = psutil.virtual_memory().percent
         storage = psutil.disk_usage("/")
 
-        self.cpu_bar.setValue(round(cpu))
-        self.ram_bar.setValue(round(ram))
-        self.storage_bar.setValue(round(storage.percent))
+        cpu_value = round(cpu)
+        ram_value = round(ram)
+        storage_value = round(storage.percent)
+
+        self.cpu_bar.setValue(cpu_value)
+        self.ram_bar.setValue(ram_value)
+        self.storage_bar.setValue(storage_value)
 
         self.cpu_label.setText(f"CPU Usage: {cpu}%")
         self.ram_label.setText(f"RAM Usage: {ram}%")
         self.storage_label.setText(f"Storage Used: {storage.percent}%")
+
+        self.cpu_bar.setFormat(f"{cpu_value}%")
+        self.ram_bar.setFormat(f"{ram_value}%")
+        self.storage_bar.setFormat(f"{storage_value}%")
+
 
 
 def main():
