@@ -78,15 +78,25 @@ class SysScope(QWidget):
 
     def update_stats(self):
         cpu = psutil.cpu_percent()
-        ram = psutil.virtual_memory().percent
+        memory = psutil.virtual_memory()
         storage = psutil.disk_usage(os.path.abspath(os.sep))
 
-        self.cpu_bar.setValue(round(cpu))
-        self.ram_bar.setValue(round(ram))
-        self.storage_bar.setValue(round(storage.percent))
+        ram_percent = round(memory.percent)
+        ram_used_gb = memory.used / (1024 ** 3)
+        ram_total_gb = memory.total / (1024 ** 3)
+
+        cpu_percent = round(cpu)
+        storage_percent = round(storage.percent)
+
+        self.cpu_bar.setValue(cpu_percent)
+        self.ram_bar.setValue(ram_percent)
+        self.storage_bar.setValue(storage_percent)
 
         self.cpu_label.setText(f"CPU Usage: {cpu:.1f}%")
-        self.ram_label.setText(f"RAM Usage: {ram:.1f}%")
+        self.ram_label.setText(
+            f"RAM Usage: {ram_used_gb:.1f} GB / {ram_total_gb:.1f} GB "
+            f"({ram_percent}%)"
+        )
         self.storage_label.setText(f"Storage Used: {storage.percent:.1f}%")
 
 
