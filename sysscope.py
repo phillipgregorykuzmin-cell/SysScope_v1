@@ -7,9 +7,9 @@ from PySide6.QtWidgets import (
     QApplication,
     QLabel,
     QProgressBar,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
-    QSizePolicy
 )
 
 
@@ -53,24 +53,42 @@ class SysScope(QWidget):
 
         self.cpu_label = QLabel("CPU Usage")
         layout.addWidget(self.cpu_label)
+
         self.cpu_bar = QProgressBar()
-        layout.addWidget(self.cpu_bar)
+        self.cpu_bar.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
+        layout.addWidget(self.cpu_bar, 1)
 
         self.ram_label = QLabel("RAM Usage")
         layout.addWidget(self.ram_label)
+
         self.ram_bar = QProgressBar()
-        layout.addWidget(self.ram_bar)
+        self.ram_bar.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
+        layout.addWidget(self.ram_bar, 1)
 
         self.storage_label = QLabel("Storage")
         layout.addWidget(self.storage_label)
+
         self.storage_bar = QProgressBar()
-        layout.addWidget(self.storage_bar)
+        self.storage_bar.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
+        layout.addWidget(self.storage_bar, 1)
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_stats)
         self.timer.start(1000)
 
         self.update_stats()
+
+        if self.settings.value("maximized", False, type=bool):
+            self.showMaximized()
 
     def closeEvent(self, event):
         self.settings.setValue("geometry", self.saveGeometry())
@@ -86,12 +104,9 @@ class SysScope(QWidget):
         ram_used_gb = memory.used / (1024 ** 3)
         ram_total_gb = memory.total / (1024 ** 3)
 
-        cpu_percent = round(cpu)
-        storage_percent = round(storage.percent)
-
-        self.cpu_bar.setValue(cpu_percent)
+        self.cpu_bar.setValue(round(cpu))
         self.ram_bar.setValue(ram_percent)
-        self.storage_bar.setValue(storage_percent)
+        self.storage_bar.setValue(round(storage.percent))
 
         self.cpu_label.setText(f"CPU Usage: {cpu:.1f}%")
         self.ram_label.setText(
@@ -105,10 +120,6 @@ def main():
     app = QApplication(sys.argv)
     window = SysScope()
     window.show()
-
-    if window.settings.value("maximized", False, type=bool):
-        window.showMaximized()
-
     sys.exit(app.exec())
 
 
