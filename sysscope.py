@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout,
     QLabel, QProgressBar
 )
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QSettings
 
 
 class SysScope(QWidget):
@@ -13,7 +13,8 @@ class SysScope(QWidget):
         super().__init__()
 
         self.setWindowTitle("SysScope System Analyzer")
-        self.resize(400, 300)
+
+        self.resize(600, 450)
 
         self.setStyleSheet("""
             QWidget {
