@@ -13,8 +13,8 @@ class SysScope(QWidget):
         super().__init__()
 
         self.setWindowTitle("SysScope System Analyzer")
-        self.setttngs = QSettings("SysScope", "SysScope")
-        
+        self.settings = QSettings("SysScope", "SysScope")
+
         self.resize(600, 450)
         self.setMinimumSize(400, 300)
 
@@ -24,6 +24,7 @@ class SysScope(QWidget):
 
         if self.settings.value("maximized", False, type=bool):
             self.showMaximized()
+
         self.setStyleSheet("""
             QWidget {
                 background-color: #1e1e2e;
@@ -66,19 +67,19 @@ class SysScope(QWidget):
         self.storage_bar = QProgressBar()
         layout.addWidget(self.storage_bar)
 
-        self.timer = QTimer()
+        self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_stats)
         self.timer.start(1000)
 
         self.update_stats()
 
-        def closeEvent(self, event)
-        self.settings.SetValue("geometry", self.saveGeometry())
-        self.settings.SetValue("maximized", self.isMaximized())
+    def closeEvent(self, event):
+        self.settings.setValue("geometry", self.saveGeometry())
+        self.settings.setValue("maximized", self.isMaximized())
         event.accept()
 
     def update_stats(self):
-        cpu = psutil.cpu_percent()
+        cpu = psutil.cpu_percent(interval=None)
         ram = psutil.virtual_memory().percent
         storage = psutil.disk_usage("/")
 
@@ -91,7 +92,12 @@ class SysScope(QWidget):
         self.storage_label.setText(f"Storage Used: {storage.percent}%")
 
 
-app = QApplication(sys.argv)
-window = SysScope()
-window.show()
-sys.exit(app.exec())
+def main():
+    app = QApplication(sys.argv)
+    window = SysScope()
+    window.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
